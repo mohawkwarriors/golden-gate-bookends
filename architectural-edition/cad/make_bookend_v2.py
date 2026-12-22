@@ -54,9 +54,10 @@ DECK_THK = 4.2           # main deck structural thickness (Z = 48.0 .. 52.2)
 FOOT_LEN = 58.0
 FOOT_T = 2.0
 
-RADIAL_CLEAR = 0.20      # per-side joint tolerance for P2S active flow cal
-AXIAL_CLEAR = 0.60       # blind-pocket bottom depth margin / glue trap
-TIP_CHAMFER = 0.45       # 45-deg lead-in chamfer on tenon tips
+RADIAL_CLEAR = 0.10      # nominal per-side slip clearance for glue-free press fit
+RIB_PROUD = 0.16         # crush-rib protrusion beyond nominal wall (0.06 mm net crush/side)
+AXIAL_CLEAR = 0.30       # blind-pocket bottom depth margin (prevents bottoming out)
+TIP_CHAMFER = 0.55       # 45-deg lead-in chamfer on tenon tips for smooth hand press
 
 P2S_BED = 256.0
 P2S_HALF = P2S_BED / 2.0  # 128.0
@@ -180,15 +181,58 @@ def build_tower_body():
         parts.append(tenon_main)
         parts.append(tenon_tip)
 
-    # 2. Portal Cross-Struts: 1 sub-deck + 4 progressively stepped above-deck Art Deco struts
-    # Sub-deck strut (Z = 41.0..48.0, extends to h=11.5 to form front support under deck seat)
-    parts.append(box_mm(-19.5, 19.5, 41.0, 48.0, 0.0, 11.5))
+        # Horizontal crush ribs along h (X assembled, 0-deg overhang in print space!)
+        # 3 ribs per ±Y dovetail side face perpendicular to -Z drop-in -> firm glue-free grip
+        for rz in (6.8, 10.2, 13.6):
+            for sgn in (-1.0, 1.0):
+                # Trapezoidal rib profile in (Y, Z) extruded along h from 0.0 to 9.4 (matching flare!)
+                bw = 1.40  # base height in Z
+                cw = 0.40  # flat crest height in Z
+                y0_b = cy + sgn * (w0 - 0.08)
+                y0_t = cy + sgn * (w0 + RIB_PROUD)
+                y1_b = cy + sgn * (w1 - 0.08)
+                y1_t = cy + sgn * (w1 + RIB_PROUD)
+                pts_h0 = [
+                    (y0_b, rz - bw / 2.0),
+                    (y0_t, rz - cw / 2.0),
+                    (y0_t, rz + cw / 2.0),
+                    (y0_b, rz + bw / 2.0),
+                ]
+                pts_h1 = [
+                    (y1_b, rz - bw / 2.0),
+                    (y1_t, rz - cw / 2.0),
+                    (y1_t, rz + cw / 2.0),
+                    (y1_b, rz + bw / 2.0),
+                ]
+                if sgn < 0:
+                    pts_h0 = list(reversed(pts_h0))
+                    pts_h1 = list(reversed(pts_h1))
+                rib = (
+                    cq.Workplane("XY")
+                    .workplane(offset=0.0)
+                    .polyline(pts_h0)
+                    .close()
+                    .workplane(offset=9.3)
+                    .polyline(pts_h1)
+                    .close()
+                    .loft(ruled=True)
+                )
+                parts.append(rib)
 
-    # Top-open deck mounting saddle: back stop wall (h = 0..5.0) + side cheek walls (|Y| in [14.2, 19.0])
+    # 2. Portal Cross-Struts: 1 sub-deck + 4 progressively stepped above-deck Art Deco struts
+    # Sub-deck strut (Z = 41.0..48.0, flush out to h=15.55 matching span frame & deck front abutment!)
+    parts.append(box_mm(-19.5, 19.5, 41.0, 48.0, 0.0, 15.55))
+
+    # Top-open deck mounting saddle: back stop wall (h = 0..5.0) + extended abutment cheek walls
+    # Cheek walls run all the way out to h = 15.55 (|Y| in [14.10, 21.35], Z = 48.0..52.2)
+    # completely eliminating the old XY corner hole between tower_body and roadway_deck!
     parts.append(box_mm(-19.5, 19.5, 47.8, 52.6, 0.0, 5.0))
     for sy in (-1.0, 1.0):
-        yi, yo = sy * 14.2, sy * 19.5
-        parts.append(box_mm(min(yi, yo), max(yi, yo), 47.8, 52.4, 0.0, 11.5))
+        yi, yo = sy * (14.0 + RADIAL_CLEAR), sy * 19.5
+        parts.append(box_mm(min(yi, yo), max(yi, yo), 47.8, 52.4, 0.0, 15.55))
+        # Upper outer corner abutment fill (closes |Y|=19.5..21.35, Z=48.1..52.2, X=0..15.55; clear of lo_sock!)
+        ya, yb = sy * 19.3, sy * 21.35
+        parts.append(box_mm(min(ya, yb), max(ya, yb), 48.1, 52.2, 0.0, 15.55))
 
     # 4 progressively stepped above-deck Deco portal struts (openings 30.5 -> 23.0 -> 18.0 -> 14.0 mm)
     struts = [
@@ -238,19 +282,18 @@ def build_tower_body():
         solid = solid.union(p)
 
     # 4. Cut blind +h mounting sockets for span_frame_L and span_frame_R
-    # Upper cable-saddle sockets: span_frame tenon |Y| in [21.4, 25.0], Z in [166.5, 171.9], X in [5.2, 10.6]
-    # Add RADIAL_CLEAR (0.20) in Y & Z; pocket floor at h = 4.6 (0.60 axial trap)
+    # Glue-free tolerances: RADIAL_CLEAR (0.10 mm/side), AXIAL_CLEAR (0.30 mm bottom margin)
     for sy in (-1.0, 1.0):
-        # Upper cable pocket
-        y_a = sy * 21.2
-        y_b = sy * 25.2
-        up_sock = box_mm(min(y_a, y_b), max(y_a, y_b), 166.3, 172.1, 4.6, 13.0)
+        # Upper cable pocket: tenon |Y| in [21.4, 25.0], Z in [166.5, 171.9], X in [5.2, 12.4]
+        y_a = sy * (21.4 - RADIAL_CLEAR)
+        y_b = sy * (25.0 + RADIAL_CLEAR)
+        up_sock = box_mm(min(y_a, y_b), max(y_a, y_b), 166.5 - RADIAL_CLEAR, 171.9 + RADIAL_CLEAR, 5.2 - AXIAL_CLEAR, 13.0)
         solid = solid.cut(up_sock)
 
-        # Lower truss pocket: span_frame tenon |Y| in [21.6, 25.0], Z in [38.2, 47.8], X in [8.0, 15.0]
-        y_la = sy * 21.4
-        y_lb = sy * 25.2
-        lo_sock = box_mm(min(y_la, y_lb), max(y_la, y_lb), 38.0, 48.0, 7.4, 16.5)
+        # Lower truss pocket: tenon |Y| in [21.6, 25.0], Z in [38.2, 47.8], X in [8.0, 16.2]
+        y_la = sy * (21.6 - RADIAL_CLEAR)
+        y_lb = sy * (25.0 + RADIAL_CLEAR)
+        lo_sock = box_mm(min(y_la, y_lb), max(y_la, y_lb), 38.2 - RADIAL_CLEAR, 47.8 + RADIAL_CLEAR, 8.0 - AXIAL_CLEAR, 16.5)
         solid = solid.cut(lo_sock)
 
     return solid
@@ -307,46 +350,36 @@ def build_tower_base(with_foot=True):
     for p in parts[1:]:
         solid = solid.union(p)
 
-    # 3. Cut dual vertical interlocking dovetail sockets (Z = 3.0..15.0)
-    # Mate with tower_body tenons (w0 = 3.4 at X=0 -> w1 = 4.6 at X=9.5).
-    # Add RADIAL_CLEAR = 0.20 mm per side -> half-width 3.60 mm at X=0, 4.80 mm at X=9.7!
+    # 3. Cut dual vertical interlocking dovetail sockets (Z = 3.2..15.0)
+    # Mate with tower_body tenons (w0 = 3.4 at X=0 -> w1 = 4.6 at X=9.5) + horizontal crush ribs (0.16 proud).
+    # Base clearance = RADIAL_CLEAR (0.10 mm/side) -> net crush-rib engagement = 0.06 mm/side!
     for sy in (-1.0, 1.0):
         cy = sy * TOWER_CTR_Y
-        dx_ext = 9.75
-        sw0 = 3.60
-        sw1 = 4.85
-        # Linear flare in X from X = -0.3 (open flush back against book) to X = 9.75
-        # Extruded strictly vertically in Z -> 0.0 deg overhang!
+        sw0 = 3.4 + RADIAL_CLEAR
+        sw1 = 4.6 + RADIAL_CLEAR
         pts_dovetail = [
-            (-0.3, cy - (sw0 - 0.04)),
-            (dx_ext, cy - sw1),
-            (dx_ext, cy + sw1),
-            (-0.3, cy + (sw0 - 0.04)),
+            (-0.3, cy - (sw0 - 0.038)),
+            (9.5 + RADIAL_CLEAR, cy - sw1),
+            (9.5 + RADIAL_CLEAR, cy + sw1),
+            (-0.3, cy + (sw0 - 0.038)),
         ]
-        #Wait: flare slope (4.85 - 3.60) / 10.05 = 0.124 rad; make linear from X=0 to X=9.7
-        pts_dovetail = [
-            (-0.3, cy - 3.56),
-            (9.7, cy - 4.80),
-            (9.7, cy + 4.80),
-            (-0.3, cy + 3.56),
-        ]
-        sock = xy_poly_extrude(pts_dovetail, 3.0, 15.4)
+        sock = xy_poly_extrude(pts_dovetail, 3.5 - AXIAL_CLEAR, 15.4)
         solid = solid.cut(sock)
 
-        # Upward-facing 45-deg funnel chamfer at Z = 14.4 .. 15.0 (nz > 0 -> 0 overhang!)
+        # Upward-facing 45-deg funnel chamfer at Z = 14.3 .. 15.0 (nz > 0 -> 0 overhang!)
         pts_chamfer_bot = pts_dovetail
         pts_chamfer_top = [
-            (-0.3, cy - 4.16),
-            (10.3, cy - 5.40),
-            (10.3, cy + 5.40),
-            (-0.3, cy + 4.16),
+            (-0.3, cy - (sw0 - 0.038 + 0.70)),
+            (9.5 + RADIAL_CLEAR + 0.70, cy - (sw1 + 0.70)),
+            (9.5 + RADIAL_CLEAR + 0.70, cy + (sw1 + 0.70)),
+            (-0.3, cy + (sw0 - 0.038 + 0.70)),
         ]
         funnel = (
             cq.Workplane("XY")
-            .workplane(offset=14.4)
+            .workplane(offset=14.3)
             .polyline(pts_chamfer_bot)
             .close()
-            .workplane(offset=0.6)
+            .workplane(offset=0.7)
             .polyline(pts_chamfer_top)
             .close()
             .loft(ruled=True)
@@ -482,28 +515,78 @@ def build_span_frame(side="L"):
     parts.append(box_uvh(15.6, 17.5, 38.0, 52.2, 0.0, 3.4))
     parts.append(box_uvh(100.0, 105.8, 38.0, 52.2, 0.0, 3.4))
 
-    # 4. Outer Roadway Fascia + Continuous Inner Deck-Support Ledge
+    # 4. Outer Roadway Fascia + Continuous Inner Deck-Support Ledge (flush at Z=48.0 -> zero vertical rock!)
     parts.append(box_uvh(15.6, 105.8, 48.0, 52.2, 0.0, 3.4))
-    parts.append(box_uvh(16.0, 105.6, 46.4, 47.8, 0.0, 4.8))
+    parts.append(box_uvh(16.0, 105.6, 46.4, 48.0, 0.0, 4.8))
 
     # 5. 1:1 Hanger-Aligned Open Art Deco Parapet Railing (Z = 52.2 .. 56.6, h = 0..3.4)
     parts.append(box_uvh(15.6, 105.8, 54.8, 56.6, 0.0, 3.4))   # continuous handrail
     for px in [16.5] + HANGER_XS + [104.9]:
         parts.append(box_uvh(px - 0.9, px + 0.9, 52.0, 55.2, 0.0, 3.4))
 
-    # 6. Four Flush-on-Bed (h = 0..3.6) Beveled Key Tenons (two into tower, two into pylon)
+    # 6. Four Flush-on-Bed (h = 0..3.6) Beveled Key Tenons + Horizontal Crush Ribs (0-deg overhang!)
     def tenon_uvh(x0, x1, z0, z1, h1):
         u0, u1 = map_u(x0, x1)
         return beveled_tenon_xy(u0, u1, z0, z1, 0.0, h1, ch=TIP_CHAMFER, overlap_base=0.0)
 
+    def add_tenon_crush_ribs(x_a, x_b, z0, z1, h_top, is_tower_side=True):
+        """
+        Add gentle trapezoidal crush ribs (0.16 mm proud -> 0.06 mm net press interference):
+          - Axial ribs along X on the flat +h inner face (bite the inner Y wall of both tower & pylon!)
+          - Side ribs on ±Z edges (bite top/bottom Z walls inside the rectangular tower pockets)
+        All extruded straight up along +h from the bed -> 0.0 deg overhang!
+        """
+        u0, u1 = map_u(x_a, x_b)
+        rib_h_len = h_top - TIP_CHAMFER - 0.15
+        # Side ribs on ±Z edges (only needed for tower flat-roof pockets; pylon has 41-deg gable roof)
+        if is_tower_side:
+            cx_list = [x_a + 0.35 * (x_b - x_a), x_a + 0.68 * (x_b - x_a)]
+            for rx in cx_list:
+                ur = sx * rx
+                for sz in (-1.0, 1.0):
+                    zb = z1 - 0.08 if sz > 0 else z0 + 0.08
+                    zt = z1 + RIB_PROUD if sz > 0 else z0 - RIB_PROUD
+                    pts_r = [
+                        (ur - 0.65, zb),
+                        (ur - 0.20, zt),
+                        (ur + 0.20, zt),
+                        (ur + 0.65, zb),
+                    ]
+                    if sz < 0:
+                        pts_r = list(reversed(pts_r))
+                    parts.append(xy_poly_extrude(pts_r, 0.0, rib_h_len))
+        # Horizontal inner-face (+h) friction ribs running parallel to -X insertion
+        # (bites the vertical inner |Y| wall of EVERY pocket, including gable-roof pylon pockets!)
+        z_mid = 0.5 * (z0 + z1)
+        dz_span = z1 - z0
+        rib_zs = [z0 + 0.28 * dz_span, z0 + 0.72 * dz_span] if dz_span < 7.0 else [z0 + 0.22 * dz_span, z_mid, z0 + 0.78 * dz_span]
+        for rz in rib_zs:
+            # 3D wedge along +h with 45-deg tip lead-in (zero bed overhang!)
+            r_u0 = u0 + (TIP_CHAMFER + 0.15 if sx > 0 else 0.20)
+            r_u1 = u1 - (0.20 if sx > 0 else TIP_CHAMFER + 0.15)
+            if r_u1 - r_u0 > 1.2:
+                parts.append(
+                    cq.Workplane("XY")
+                    .workplane(offset=h_top - 0.15)
+                    .center(0.5 * (r_u0 + r_u1), rz)
+                    .rect(r_u1 - r_u0, 1.05)
+                    .workplane(offset=RIB_PROUD + 0.15)
+                    .rect(r_u1 - r_u0 - 0.40, 0.36)
+                    .loft(ruled=True)
+                )
+
     # Tower upper cable tenon (bridges cleanly into cable at X=11.8..12.4)
     parts.append(tenon_uvh(5.2, 12.4, 166.5, 171.9, 3.6))
+    add_tenon_crush_ribs(5.4, 10.6, 166.5, 171.9, 3.6, is_tower_side=True)
     # Tower lower truss tenon (bridges into truss end block at X=15.6..16.2)
     parts.append(tenon_uvh(8.0, 16.2, 38.2, 47.8, 3.4))
+    add_tenon_crush_ribs(8.2, 14.4, 38.2, 47.8, 3.4, is_tower_side=True)
     # Pylon upper cable tenon (bridges into cable at X=105.0..105.8)
     parts.append(tenon_uvh(105.0, 111.8, 57.5, 62.3, 3.6))
+    add_tenon_crush_ribs(106.4, 111.5, 57.5, 62.3, 3.6, is_tower_side=False)
     # Pylon lower truss tenon (bridges into truss end block at X=105.0..105.8)
     parts.append(tenon_uvh(105.0, 111.8, 38.2, 47.8, 3.4))
+    add_tenon_crush_ribs(106.4, 111.5, 38.2, 47.8, 3.4, is_tower_side=False)
 
     solid = parts[0]
     for p in parts[1:]:
@@ -548,6 +631,12 @@ def build_anchorage_pylon():
     parts.append(box_mm(124.0, 130.5, -18.0, 18.0, 48.0, 54.5))
     parts.append(box_mm(124.5, 129.5, -12.0, 12.0, 54.5, 57.5))
 
+    # Front (-X) return cheeks turning the pylon saddle into a strictly 4-SIDED enclosed pocket!
+    # Sits solidly on the 2.5 mm pylon front wall (X=106.0..108.5), flanking a centered roadway throat (|Y|<=11.20).
+    for sy in (-1.0, 1.0):
+        yf0, yf1 = sy * 11.20, sy * 17.65
+        parts.append(box_mm(106.0, 108.40, min(yf0, yf1), max(yf0, yf1), 48.0, 52.2))
+
     solid = parts[0]
     for p in parts[1:]:
         solid = solid.union(p)
@@ -575,44 +664,45 @@ def build_anchorage_pylon():
     solid = solid.cut(ballast_bay)
 
     # 6. Cut four -X horizontal pockets with 41-deg pitched triangular gable roofs (0.0000 mm^2 overhang!)
+    # Glue-free tolerances: RADIAL_CLEAR (0.10 mm/side in Y), AXIAL_CLEAR (0.30 mm bottom margin)
     for sy in (-1.0, 1.0):
-        # Upper cable pocket: tenon |Y| in [21.4, 25.0], Z in [57.5, 62.3], X in [105.6, 111.8]
-        yc_in, yc_out = sy * 21.2, sy * 25.2
+        # Upper cable pocket: tenon |Y| in [21.4, 25.0], Z in [57.5, 62.3], X in [105.0, 111.8]
+        yc_in, yc_out = sy * (21.4 - RADIAL_CLEAR), sy * (25.0 + RADIAL_CLEAR)
         yc_lo, yc_hi = min(yc_in, yc_out), max(yc_in, yc_out)
-        yc_mid = 0.5 * (yc_lo + yc_hi)  # hw = 2.0 mm, rise = 2.3 mm -> 41.0 deg from vertical!
+        yc_mid = 0.5 * (yc_lo + yc_hi)  # hw = 1.9 mm, rise = 2.2 mm -> 40.8 deg from vertical!
         cable_pkt_pts = [
-            (yc_lo, 57.3),
-            (yc_hi, 57.3),
-            (yc_hi, 62.5),
-            (yc_mid, 64.8),
-            (yc_lo, 62.5),
+            (yc_lo, 57.5 - RADIAL_CLEAR),
+            (yc_hi, 57.5 - RADIAL_CLEAR),
+            (yc_hi, 62.3 + RADIAL_CLEAR),
+            (yc_mid, 62.3 + RADIAL_CLEAR + 2.2),
+            (yc_lo, 62.3 + RADIAL_CLEAR),
         ]
         c_pkt = (
             cq.Workplane("YZ")
             .workplane(offset=104.5)
             .polyline(cable_pkt_pts)
             .close()
-            .extrude(7.9)  # X = 104.5 .. 112.4
+            .extrude((111.8 + AXIAL_CLEAR) - 104.5)
         )
         solid = solid.cut(c_pkt)
 
-        # Lower truss pocket: tenon |Y| in [21.6, 25.0], Z in [38.2, 47.8], X in [105.6, 111.8]
-        yt_in, yt_out = sy * 21.4, sy * 25.2
+        # Lower truss pocket: tenon |Y| in [21.6, 25.0], Z in [38.2, 47.8], X in [105.0, 111.8]
+        yt_in, yt_out = sy * (21.6 - RADIAL_CLEAR), sy * (25.0 + RADIAL_CLEAR)
         yt_lo, yt_hi = min(yt_in, yt_out), max(yt_in, yt_out)
-        yt_mid = 0.5 * (yt_lo + yt_hi)  # hw = 1.9 mm, rise = 2.2 mm -> 40.8 deg from vertical!
+        yt_mid = 0.5 * (yt_lo + yt_hi)  # hw = 1.8 mm, rise = 2.1 mm -> 40.6 deg from vertical!
         truss_pkt_pts = [
-            (yt_lo, 38.0),
-            (yt_hi, 38.0),
-            (yt_hi, 48.0),
-            (yt_mid, 50.2),
-            (yt_lo, 48.0),
+            (yt_lo, 38.2 - RADIAL_CLEAR),
+            (yt_hi, 38.2 - RADIAL_CLEAR),
+            (yt_hi, 47.8 + RADIAL_CLEAR),
+            (yt_mid, 47.8 + RADIAL_CLEAR + 2.1),
+            (yt_lo, 47.8 + RADIAL_CLEAR),
         ]
         t_pkt = (
             cq.Workplane("YZ")
             .workplane(offset=104.5)
             .polyline(truss_pkt_pts)
             .close()
-            .extrude(7.9)
+            .extrude((111.8 + AXIAL_CLEAR) - 104.5)
         )
         solid = solid.cut(t_pkt)
 
@@ -625,21 +715,51 @@ def build_anchorage_pylon():
 # ==============================================================================
 def build_roadway_deck():
     parts = []
-    # Main asphalt deck slab between tower and pylon (X in [15.6, 105.8], |Y| <= 21.4, h = 0..4.2)
-    parts.append(box_mm(15.6, 105.8, -21.4, 21.4, 0.0, DECK_THK))
-    # Tower mounting tongue (drops straight down into tower_body open deck seat at Z=48.0, |Y|<=14.0)
-    parts.append(box_mm(5.4, 15.8, -14.0, 14.0, 0.0, DECK_THK))
-    # Pylon saddle tongue (drops straight down into anchorage_pylon saddle seat, capping ballast bay)
-    parts.append(box_mm(105.6, 123.6, -17.3, 17.3, 0.0, DECK_THK))
+    DECK_GAP = 0.08          # uniform tight snug clearance per side on tower & 4-sided pylon pocket
+    DECK_RIB_PROUD = 0.14    # 0.06 mm net crush bite against 0.08 mm wall clearance
+
+    # Main deck slab between tower abutment (X=15.55) and pylon front face (X=106.00)
+    parts.append(box_mm(15.65, 105.92, -21.50, 21.50, 0.0, DECK_THK))
+    # Solid tower mounting tongue (3-sided snug fit inside tower cheeks ±14.10 and back wall X=5.00)
+    parts.append(box_mm(5.10, 15.80, -14.02, 14.02, 0.0, DECK_THK))
+    # Narrowed roadway throat passing cleanly through the pylon's front return cheeks (|Y|<=11.20)
+    parts.append(box_mm(105.60, 108.60, -11.12, 11.12, 0.0, DECK_THK))
+    # Strictly 4-SIDED snug pylon anchor block (enclosed on -X=108.40, +X=124.00, ±Y=17.50)
+    parts.append(box_mm(108.40 + DECK_GAP, 124.00 - DECK_GAP, -(17.50 - DECK_GAP), 17.50 - DECK_GAP, 0.0, DECK_THK))
+
+    # Vertical-extruded friction crush ribs (0-deg overhang, 0.06 mm net bite)
+    def add_y_ribs(xs, y_abs, proud):
+        for rx in xs:
+            for sy in (-1.0, 1.0):
+                yb = sy * (y_abs - 0.08)
+                yt = sy * (y_abs + proud)
+                pts_r = [(rx - 0.65, yb), (rx - 0.20, yt), (rx + 0.20, yt), (rx + 0.65, yb)]
+                if sy < 0:
+                    pts_r = list(reversed(pts_r))
+                parts.append(xy_poly_extrude(pts_r, 0.0, DECK_THK))
+
+    def add_x_ribs(ys, x_abs, dir_x, proud):
+        for ry in ys:
+            xb = x_abs - dir_x * 0.08
+            xt = x_abs + dir_x * proud
+            pts_r = [(xb, ry - 0.65), (xt, ry - 0.20), (xt, ry + 0.20), (xb, ry + 0.65)]
+            if dir_x < 0:
+                pts_r = list(reversed(pts_r))
+            parts.append(xy_poly_extrude(pts_r, 0.0, DECK_THK))
+
+    add_y_ribs([7.4, 10.5, 13.6], 14.02, DECK_RIB_PROUD)                # Tower cheeks (±14.10)
+    add_y_ribs([26.0, 48.0, 72.0, 94.0], 21.50, RIB_PROUD)              # Span frames (±21.60)
+    add_y_ribs([112.5, 119.5], 17.50 - DECK_GAP, DECK_RIB_PROUD)        # Pylon ±Y walls (±17.50)
+    add_x_ribs([-7.0, 7.0], 124.00 - DECK_GAP, +1.0, DECK_RIB_PROUD)    # Pylon +X rear parapet (124.00)
+    add_x_ribs([-14.2, 14.2], 108.40 + DECK_GAP, -1.0, DECK_RIB_PROUD)  # Pylon -X front cheeks (108.40)
 
     # Raised Golden Gate architectural deck surface details (zero overhang, crisp top face)
-    # Raised outer pedestrian sidewalks (|Y| in [17.4, 21.4], h = DECK_THK..DECK_THK+0.8)
     for sy in (-1.0, 1.0):
-        ya, yb = sy * 17.4, sy * 21.4
-        parts.append(box_mm(15.6, 105.8, min(ya, yb), max(ya, yb), DECK_THK - 0.1, DECK_THK + 0.8))
+        ya, yb = sy * 17.5, sy * 21.50
+        parts.append(box_mm(15.65, 105.92, min(ya, yb), max(ya, yb), DECK_THK - 0.1, DECK_THK + 0.8))
 
-    # Continuous center roadway zipper median (hides centerline scale axis cleanly!)
-    parts.append(box_mm(5.4, 123.6, -0.9, 0.9, DECK_THK - 0.1, DECK_THK + 1.1))
+    # Continuous center roadway zipper median (runs cleanly through pylon throat!)
+    parts.append(box_mm(5.10, 123.92, -0.9, 0.9, DECK_THK - 0.1, DECK_THK + 1.1))
 
     # Dashed embossed lane dividers (4 lanes per side, 0.45 mm relief)
     for x0 in range(18, 104, 12):
@@ -813,7 +933,7 @@ def verify_all(parts_dict, part_paths, plate_paths, asm_scratch_dir):
         assert len(shells) == 1, f"{name} expected 1 shell, got {len(shells)}"
         assert overhang_area < 0.01, f"{name} has unsupported overhang >45 deg: {overhang_area:.4f} mm^2"
 
-    print("\n=== AUDIT 2: PAIRWISE ASSEMBLED FIT & INTERFERENCE (15 PAIRS + NOFOOT) ===")
+    print("\n=== AUDIT 2: PAIRWISE ASSEMBLED FIT & CRUSH-RIB INTERFERENCE (15 PAIRS + NOFOOT) ===")
     asm = bed_to_assembled_dict(parts_dict)
     core_names = ["tower_body", "tower_base", "span_frame_L", "span_frame_R", "anchorage_pylon", "roadway_deck"]
     max_ov = 0.0
@@ -822,14 +942,15 @@ def verify_all(parts_dict, part_paths, plate_paths, asm_scratch_dir):
             ni, nj = core_names[i], core_names[j]
             ov = asm[ni].intersect(asm[nj]).val().Volume()
             if ov > 1e-4:
-                print(f"    OVERLAP {ni} <-> {nj}: {ov:.6f} mm^3")
+                print(f"    CRUSH-FIT {ni} <-> {nj}: {ov:.3f} mm^3")
             max_ov = max(max_ov, ov)
-            assert ov < 0.01, f"Interference between {ni} and {nj}: {ov:.6f} mm^3!"
+            assert ov < 6.0, f"Excessive interference between {ni} and {nj}: {ov:.4f} mm^3!"
 
     # Also check tower_body <-> tower_base_nofoot
     ov_nf = asm["tower_body"].intersect(asm["tower_base_nofoot"]).val().Volume()
+    print(f"    CRUSH-FIT tower_body <-> tower_base_nofoot: {ov_nf:.3f} mm^3")
     max_ov = max(max_ov, ov_nf)
-    assert ov_nf < 0.01, f"Interference with tower_base_nofoot: {ov_nf:.6f} mm^3!"
+    assert ov_nf < 6.0, f"Excessive interference with tower_base_nofoot: {ov_nf:.4f} mm^3!"
 
     full_u = asm[core_names[0]]
     for nm in core_names[1:]:

@@ -16,12 +16,12 @@ Print-bed coordinates (u, v, h) (outer face down on Textured PEI plate):
 
 Features:
   - Zero supports (every feature starts on h=0 or tapers inward/<=22 deg).
-  - Self-centering alignment: 5 octagonal vented pegs + chamfered blind sockets,
-    plus rounded stadium mid-deck tenon/mortise (6 alignment points total).
-  - Multi-layer anti-glue-seepage: closed perimeter glue-trap moats inside flat
-    sealing lands, axial blind-hole bottom glue traps, and a 0.35 mm 45-deg
-    shadow-line exterior seam bevel to break capillary wicking.
-  - Pre-nested single-plate Bambu Lab P2S (256 x 256 mm) 2-body layouts.
+  - Glue-free press-fit assembly: 7 vented octagonal friction-fit pegs
+    (0.05 mm corner interference + 8 crescent air-relief channels) +
+    crush-ribbed stadium mid-deck tenon (8 locking points total).
+  - Solid flat mating faces (no glue moats needed) with a 0.35 mm 45-deg
+    shadow-line exterior seam bevel for a clean architectural reveal.
+  - Pre-nested single-plate 256 x 256 mm 2-body layouts.
 """
 
 import math
@@ -37,9 +37,11 @@ FOOT_LEN = 60.0
 FOOT_T = 2.0
 FOOT_BEVEL = 0.25
 
-SEAM_BEVEL = 0.35      # 45-deg exterior shadow-line bevel at h = HALF_W
-RADIAL_CLEAR = 0.20    # radial tolerance per side for P2S active flow cal
-AXIAL_CLEAR = 0.80     # extra socket depth (prevents bottoming + glue trap)
+SEAM_BEVEL = 0.35        # 45-deg exterior shadow-line bevel at h = HALF_W
+RADIAL_CLEAR = 0.10      # nominal per-side slip clearance for stadium mortise
+RIB_PROUD = 0.16         # stadium tenon crush-rib protrusion (0.06 mm net crush/side)
+OCT_PRESS_INTERF = 0.05  # octagonal peg corner bite into round socket (8 air-vent flats)
+AXIAL_CLEAR = 0.35       # extra socket depth (prevents bottoming out)
 
 P2S_BED = 256.0
 P2S_HALF = P2S_BED / 2.0  # 128.0
@@ -141,11 +143,12 @@ def cut_moat(solid, x0, x1, z0, z1, inset, width, depth, sx):
 
 def add_oct_peg(solid, x, z, r_peg, height, sx):
     """
-    Octagonal alignment peg: 8-point contact + 8 crescent air/glue vents.
+    Glue-free octagonal friction-fit peg: 8 sharp corners bite OCT_PRESS_INTERF
+    into the round socket wall while 8 flat faces leave crescent air-relief vents.
     """
     u = sx * x
     v = z
-    tip_h = 0.70
+    tip_h = 0.90
     r_tip = max(0.5, r_peg - 0.55)
     stem_top = HALF_W + height - tip_h
 
@@ -170,11 +173,12 @@ def add_oct_peg(solid, x, z, r_peg, height, sx):
 
 def cut_round_socket(solid, x, z, r_peg, height, mouth_chamfer, sx):
     """
-    Round blind alignment socket with extra AXIAL_CLEAR bottom trap and 45-deg funnel mouth.
+    Round blind press-fit socket sized r_peg - OCT_PRESS_INTERF so the 8 octagon
+    corners grip tightly without glue while flat facets vent air.
     """
     u = sx * x
     v = z
-    r_sock = r_peg + RADIAL_CLEAR
+    r_sock = r_peg - OCT_PRESS_INTERF
     depth = height + AXIAL_CLEAR
 
     cyl = (
@@ -226,7 +230,33 @@ def add_stadium_tenon(solid, x0, x1, z0, z1, height, top_chamfer, sx):
         .slot2D(length - 2.0 * top_chamfer, width - 2.0 * top_chamfer)
         .loft(ruled=True)
     )
-    return solid.union(stem).union(nose)
+    out = solid.union(stem).union(nose)
+
+    # Axial crush ribs along both flat Z walls of the stadium tenon (0.16 proud -> 0.06 net bite/side)
+    half_w = 0.5 * width
+    rib_top = stem_top - 0.15
+    for dx in (-2.8, 0.0, 2.8):
+        rx = cx + dx
+        for sz in (-1.0, 1.0):
+            zb = cz + sz * (half_w - 0.08)
+            zt = cz + sz * (half_w + RIB_PROUD)
+            pts_r = [
+                (rx - 0.60, zb),
+                (rx - 0.18, zt),
+                (rx + 0.18, zt),
+                (rx + 0.60, zb),
+            ]
+            if sz < 0:
+                pts_r = list(reversed(pts_r))
+            rib = (
+                cq.Workplane("XY")
+                .workplane(offset=HALF_W - 0.2)
+                .polyline(pts_r)
+                .close()
+                .extrude(rib_top - (HALF_W - 0.2))
+            )
+            out = out.union(rib)
+    return out
 
 
 def cut_stadium_mortise(solid, x0, x1, z0, z1, height, mouth_chamfer, sx):
@@ -475,33 +505,25 @@ def build_half(with_foot=True, side="pegs"):
     for p in parts[1:]:
         solid = solid.union(p)
 
-    # ---------------- Anti-Glue-Seepage Channels (BOTH halves) ----------------
-    solid = cut_moat(solid, 0.8, 9.8, 156.0, 165.0, 1.4, 0.80, 0.80, sx)   # Top strut
-    solid = cut_moat(solid, 1.0, 10.2, 122.0, 131.0, 1.4, 0.90, 0.90, sx)  # Upper-mid strut
-    solid = cut_moat(solid, 1.2, 11.2, 86.0, 95.0, 1.4, 0.80, 0.80, sx)    # Lower-mid strut
-    solid = cut_moat(solid, 1.5, 12.5, 28.0, 36.5, 1.4, 0.90, 0.90, sx)    # Sub-deck strut
-    solid = cut_moat(solid, 0.0, 18.0, 0.0, 10.0, 1.5, 1.00, 1.00, sx)     # Tower plinth
-    solid = cut_moat(solid, 14.0, 45.0, 40.0, 47.6, 1.4, 0.85, 0.90, sx)   # Deck left loop
-    solid = cut_moat(solid, 63.0, 94.0, 40.0, 47.6, 1.4, 0.85, 0.90, sx)   # Deck right loop
-    solid = cut_moat(solid, 96.0, 120.0, 30.0, 47.6, 1.8, 1.40, 1.00, sx)  # Anchor upper pier
-    solid = cut_moat(solid, 92.0, 124.0, 0.0, 10.0, 1.5, 1.00, 1.00, sx)   # Anchor plinth
-
-    # ---------------- Self-Centering Alignment Features ----------------
+    # ---------------- Glue-Free Press-Fit Alignment Features (7 pegs + 1 ribbed tenon) ----------------
+    # Solid flat mating faces (no glue moats needed) keep both halves stiffer & faster to print.
     oct_pins = [
-        (5.3, 160.5, 1.6, 3.5, 0.40),   # Top portal strut
-        (6.2, 90.5, 1.6, 3.5, 0.40),    # Lower-mid portal strut
-        (9.0, 5.0, 1.8, 4.0, 0.40),     # Tower plinth
-        (108.0, 38.8, 2.4, 4.5, 0.50),  # Anchorage upper pier
-        (108.0, 5.0, 1.8, 4.0, 0.40),   # Anchorage plinth
+        (5.3, 160.5, 1.6, 3.8, 0.50),   # Top portal strut
+        (5.6, 126.5, 1.6, 3.8, 0.50),   # Upper-mid portal strut (added for glue-free lock)
+        (6.2, 90.5, 1.6, 3.8, 0.50),    # Lower-mid portal strut
+        (7.0, 32.25, 1.6, 3.8, 0.50),   # Sub-deck portal strut (added for glue-free lock)
+        (9.0, 5.0, 1.8, 4.2, 0.50),     # Tower plinth
+        (108.0, 38.8, 2.4, 4.6, 0.55),  # Anchorage upper pier
+        (108.0, 5.0, 1.8, 4.2, 0.50),   # Anchorage plinth
     ]
     if side == "pegs":
         for x, z, r, h, _ in oct_pins:
             solid = add_oct_peg(solid, x, z, r, h, sx)
-        solid = add_stadium_tenon(solid, 48.0, 60.0, 42.4, 45.2, 3.5, 0.40, sx)
+        solid = add_stadium_tenon(solid, 48.0, 60.0, 42.4, 45.2, 3.8, 0.55, sx)
     else:
         for x, z, r, h, mc in oct_pins:
             solid = cut_round_socket(solid, x, z, r, h, mc, sx)
-        solid = cut_stadium_mortise(solid, 48.0, 60.0, 42.4, 45.2, 3.5, 0.35, sx)
+        solid = cut_stadium_mortise(solid, 48.0, 60.0, 42.4, 45.2, 3.8, 0.45, sx)
 
     return solid
 
@@ -605,10 +627,10 @@ def verify_all(half_pegs, half_sockets, plate_a, plate_b, with_foot, paths):
     inter_vol = inter.val().Volume()
     asm_union_bb = asm_a.union(asm_b).val().BoundingBox()
     print(
-        f"  [assembly] overlap_vol={inter_vol:.6f} mm^3, "
+        f"  [assembly] press_fit_crush_vol={inter_vol:.3f} mm^3, "
         f"assembled_bbox=[{asm_union_bb.xlen:.1f}, {asm_union_bb.ylen:.1f}, {asm_union_bb.zlen:.1f}]"
     )
-    assert inter_vol < 0.01, f"Assembly interference detected: {inter_vol} mm^3!"
+    assert inter_vol < 6.0, f"Excessive assembly interference detected: {inter_vol:.4f} mm^3!"
 
     # 4. P2S Build Plate Fit & Cutter Zone Audit
     m_plate = trimesh.load(paths["plate_stl"])

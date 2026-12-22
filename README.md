@@ -41,8 +41,8 @@ This project approaches the bookend as a **real architectural desk object** shap
 
 | Edition | Architecture | Assembled Size (w/ Foot) | Solid Volume / Est. Mass | Build Footprint | Best Suited For |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **[Architectural Edition](#the-architectural-edition)** | **6 modular parts** keyed by grain orientation | `192 × 59 × 180 mm` *(or `134 mm` no-foot)* | `166.3 cm³` (~`85–99 g`) | Single plate (`≥ 250 mm`) or individual parts | Collectors, architectural realism, hidden ballast weight, zero-seam towers |
-| **[Express Edition](#the-express-edition)** | **2 mirrored halves** split on centerline `Y = 0` | `184 × 64 × 180 mm` *(or `124 mm` no-foot)* | `219.9 cm³` (~`115–131 g`) | Single plate (`≥ 250 mm`) or individual halves | Fastest print-to-shelf turnaround, rugged everyday handling, bold graphic profile |
+| **[Architectural Edition](#the-architectural-edition)** | **6 modular parts** keyed by grain orientation | `192 × 59 × 180 mm` *(or `134 mm` no-foot)* | `168.1 cm³` (~`85–99 g`) | Single plate (`≥ 250 mm`) or individual parts | Collectors, architectural realism, hidden ballast weight, zero-seam towers |
+| **[Express Edition](#the-express-edition)** | **2 mirrored halves** split on centerline `Y = 0` | `184 × 64 × 180 mm` *(or `124 mm` no-foot)* | `220.7 cm³` (~`115–131 g`) | Single plate (`≥ 250 mm`) or individual halves | Fastest print-to-shelf turnaround, rugged everyday handling, bold graphic profile |
 
 ---
 
@@ -123,17 +123,14 @@ This project approaches the bookend as a **real architectural desk object** shap
 
 <p align="center">
   <img src="docs/images/express_features_plate.png" alt="Express Edition Open Mating Faces and Macro Joinery Study" width="100%">
-  <br><sub><b>Plate 03:</b> Open centerline mating halves (left) and macro joinery cutaway (right) detailing the 5 vented octagonal pegs, stadium mid-deck tenon, blind bottom glue traps, and closed anti-seep overflow moats ringed by flat sealing lands.</sub>
+  <br><sub><b>Plate 03:</b> Open centerline mating halves (left) and macro joinery layout (right). <i>(Latest CAD files upgraded to solid glue-free faces with 7 press-fit octagonal pegs + crush-ribbed stadium tenon.)</i></sub>
 </p>
 
 ### Why Choose the Express Edition
 
-- **Print-and-Glue Simplicity:** Only **2 mirrored solids** per bookend. Fewer retractions, chunky `3.2 mm` vertical hangers, a solid `3.4 mm` parapet wall, and `45°` cable chamfers make it the fastest, most knock-proof print in the collection.
-- **6-Point Self-Centering Registration:** Five **octagonal vented pegs** (`Ø3.6–4.8 mm`, tapered lead-in noses) create 8 crisp alignment lines inside round chamfered blind sockets while leaving 8 crescent air/glue vents, paired with a **`12.0 × 2.8 mm` rounded stadium mid-deck tenon** to lock out twist.
-- **3-Layer Anti-Glue-Seepage Protection:**
-  1. **Closed perimeter glue-trap moats** (`0.8–1.0 mm` deep per half) recessed behind flat outer sealing rims (`1.05–1.45 mm` wide) catch squeeze-out before it reaches any exterior edge.
-  2. **Axial blind-hole bottom traps** (`+0.80 mm` extra socket depth) eliminate hydraulic lock when clamping.
-  3. **`0.35 mm × 45°` shadow-line exterior seam bevel** (`0.25 mm` on the foot) breaks capillary wicking and turns the centerline joint into an intentional architectural reveal.
+- **Glue-Free Print-and-Press Simplicity:** Only **2 mirrored solids** per bookend. Fewer retractions, chunky `3.2 mm` vertical hangers, a solid `3.4 mm` parapet wall, and `45°` cable chamfers make it the fastest, most knock-proof print in the collection.
+- **8-Point Press-Fit Registration:** Seven **octagonal vented pegs** (across all 4 portal struts, both plinths, and the upper pier) bite `0.05 mm` into round blind sockets at their 8 crisp corners while leaving 8 flat air-relief vents, paired with a **`12.0 × 2.8 mm` crush-ribbed stadium mid-deck tenon** to lock out twist.
+- **Clean Solid Mating Faces:** Flat centerline faces print stiff and fast with a **`0.35 mm × 45°` shadow-line seam bevel** (`0.25 mm` on the foot) that turns the split joint into an intentional architectural reveal.
 
 ---
 
@@ -152,7 +149,7 @@ This project approaches the bookend as a **real architectural desk object** shap
 | **Suspenders (Hangers)** | **`11 × 2.0 mm`** slender 5-wall rods | `9 × 3.2 mm` heavy-duty bars | Authentic airy proportion vs. maximum everyday impact resistance. |
 | **Deck &amp; Stiffening Truss** | **Open hanger-aligned parapet railing**; **`11`-bay 1:1 vertical+diagonal truss** (`27%` height) | Solid `3.4 mm` parapet wall; `8`-bay zigzag Warren truss (`24%` height) | True 1:1 suspension post alignment and light pass-through vs. bold graphic solidity and faster toolpaths. |
 | **Anchorage Pylon &amp; Ballast** | **Terraced fluted Deco pylon** (`Z = 68 mm`) + `41.3°` roadway arch + **M8/M10 ballast bay** | Compact stepped front pier with sloped cap | Adds authentic Art Deco massing and optional metal weighting vs. smaller overall shelf footprint. |
-| **Print Mass &amp; Fit Tolerance** | **`166.3 cm³` (~`99 g`)**; `0.20 mm` radial, `0.60 mm` axial | `219.9 cm³` (~`131 g`); `0.20 mm` radial, `0.80 mm` axial | Hollowed modular framing saves filament while sharpening depth vs. dense two-piece mass. |
+| **Print Mass &amp; Fit Tolerance** | **`168.1 cm³` (~`99 g`)**; `0.08–0.10 mm` base + crush ribs; 4-sided snug pylon pocket | `220.7 cm³` (~`131 g`); `0.05 mm` octagonal corner bite + ribbed tenon | Hollowed modular framing saves filament while sharpening depth vs. dense two-piece press-fit mass. |
 
 ---
 
@@ -185,38 +182,48 @@ Both editions are verified watertight, manifold, and require **zero supports** a
 | **Supports / Brim** | **Off / Off** (`0.0000 mm²` overhang >45°) | **Off / Off** (`0.0000 mm²` overhang >45°) |
 | **Filament Prep** | Dry **Matte Red PLA** (`< 20% RH` to avoid micro-wisps in truss bays) | Standard or Matte Red PLA |
 
-> **Tip for `STEP` vs. `STL`:** Import the **`.step`** files directly into any modern slicer (OrcaSlicer, PrusaSlicer, Bambu Studio, etc.)—they preserve exact NURBS curves along the parabolic cables and keep every solid cleanly selectable for per-object infill tuning.
+### Two Base Options: With Foot vs. No Foot
+
+Both editions come in **two printable base options** so you can match how you want the bookend to sit on your shelf:
+
+| Base Option | Footprint | How It Holds Books | Which File to Print |
+| :--- | :--- | :--- | :--- |
+| **With `2.0 mm` Slim Foot** *(default)* | Arch: `192 × 59 × 180 mm`<br>Express: `184 × 64 × 180 mm` | The hidden `2.0 mm` flat tongue slides underneath your outer books so their own weight anchors the bookend securely. | **Architectural:** `gg_v2_p2s_plate_all.step` *(includes `02_tower_base`)*<br>**Express:** `gg_bookend_p2s_plate.step` |
+| **No-Foot (Standalone / Ballasted)** | Arch: `134 × 59 × 180 mm`<br>Express: `124 × 64 × 180 mm` | Clean upright tower with nothing sticking out in front—best as standalone shelf sculpture or paired with internal M8 nut ballast + silicone dots. | **Architectural:** Swap only `02_tower_base` for `gg_v2_tower_base_nofoot.step` *(all other 5 parts stay the same)*<br>**Express:** `gg_bookend_nofoot_p2s_plate.step` |
+
+> **Tip for `STEP` vs. `STL`:** Every printable plate and part ships in **both `.step` and `.stl`** (if file extensions are hidden on Windows, both show the same filename with your slicer icon). Import the **`.step`** file (the larger file) in modern slicers like Bambu Studio, OrcaSlicer, or PrusaSlicer—it preserves exact smooth curves along the parabolic cables and keeps every solid separately selectable. Use **`.stl`** only as a mesh fallback.
 
 ---
 
 ## Assembly Guides
 
-### Architectural Edition — 4-Step Dry-Fit, Ballast &amp; Lock
+### Architectural Edition — 4-Step Glue-Free Snug-Fit Assembly
 
-1. **Seat the Tower:** Press `01_tower_body` straight down (`-Z`) into the interlocking dovetail sockets of `02_tower_base` (or `02b_tower_base_nofoot`) until the lower leg shoulders sit flush on the pedestal caps.
-2. **Mount Side Spans:** Slide the left and right key tenons of `03_span_frame_L` and `04_span_frame_R` horizontally (`-X`) into the front sockets of `tower_body`.
-3. **Slide the Anchorage Pylon &amp; Add Optional Ballast:** Guide `05_anchorage_pylon` onto the right-hand cable and truss tenons until flush against the roadway fascia ends. Optionally drop **up to `4 × M8` hex nuts** (flat `2 × 2`), **`8–10 × M6` nuts/washers**, or **steel shot + hot glue** into the open `14.0 × 29.0 × 13.5 mm` bay at the top of `anchorage_pylon`.
-4. **Glue &amp; Cap with the Deck:** Add a tiny dot of **gel CA (superglue)** inside each socket pocket (never on outer edges), re-seat steps 1–3, and drop **`06_roadway_deck` straight down (`-Z`)** onto the tower seat, span truss ledges, and pylon saddle—permanently sealing the ballast cavity and locking all 6 parts rigid.
+1. **Seat the Tower:** Press `01_tower_body` straight down (`-Z`) into the interlocking dovetail sockets of `02_tower_base` (or `02b_tower_base_nofoot`). Horizontal crush ribs (`0.16 mm` proud, `0.06 mm` net bite) grip tightly with zero glue.
+2. **Mount Side Spans:** Slide the left and right key tenons of `03_span_frame_L` and `04_span_frame_R` horizontally (`-X`) into the tower sockets until flush against the abutment walls.
+3. **Slide the Anchorage Pylon &amp; Add Optional Ballast:** Guide `05_anchorage_pylon` onto the right-hand cable and truss tenons until flush. Optionally drop **up to `4 × M8` hex nuts** (flat `2 × 2`), **`8–10 × M6` nuts/washers**, or **steel shot** into the open `14.0 × 29.0 × 13.5 mm` bay at the top of `anchorage_pylon`.
+4. **Press in the Roadway Deck:** Press **`06_roadway_deck` straight down (`-Z`)** until seated flush on the span ledges—a **solid 3-sided snug fit** inside the tower cheeks and a **strictly 4-sided enclosed snug T-pocket** inside the anchorage pylon (`0.08 mm` base clearance + gentle `0.06 mm` crush ribs on all 4 walls), sealing the ballast bay cleanly with zero flex slots or glue.
 
-### Express Edition — 3-Step Clean Moat Glue-Up
+### Express Edition — 2-Step Glue-Free Press-Fit Assembly
 
-1. **Dry-Fit Both Halves:** Press `Half A (pegs)` onto `Half B (sockets)` to confirm the 5 octagonal pins and mid-deck tenon seat flush.
-2. **Fill Internal Moats Only:** Apply a thin bead of **gel CA** or **2-part epoxy** strictly inside the recessed moat channels on the struts, plinth, deck, and pier. **Leave the outer sealing rims and the thin `2.0 mm` foot completely dry.**
-3. **Clamp Straight Down:** Press straight together and hold for 10–15 minutes with painter’s tape or light spring clamps. Any excess adhesive stays trapped inside the internal moats and blind socket pockets.
+1. **Align Both Halves:** Line up `Half A (7 vented pegs + ribbed deck tenon)` over `Half B (matching chamfered sockets)`. The `0.90 mm` tapered peg noses guide both halves cleanly together.
+2. **Press Firmly Flush:** Press straight together on a flat surface until the `0.35 mm` shadow-line seam bevel closes evenly all the way around. The 8 sharp corners on each octagonal peg bite `0.05 mm` into the round blind socket while the 8 flat facets vent trapped air.
 
 ---
 
 ## Downloads &amp; File Architecture
 
+Each file is exported in two formats: **`.step`** *(recommended — exact CAD curves, larger file)* and **`.stl`** *(mesh fallback, smaller file)*.
+
 ```text
 golden-gate-bookends/
 ├── architectural-edition/          # Architectural Edition (6 Modular Parts, High-Detail)
 │   ├── cad/make_bookend_v2.py      # Parametric generator + watertight/overhang/fit audit
-│   ├── plates/                     # Ready-to-slice single-plate layouts (STEP + STL)
+│   ├── plates/                     # Single-plate layout (w/ foot) + optional no-foot base swap
 │   └── parts/                      # Individual printable parts (01..06 + no-foot swap)
 ├── express-edition/                # Express Edition (2 Centerline Halves, Fast Print)
-│   ├── cad/make_bookend_split.py   # Parametric generator + moat/peg/fit audit
-│   ├── plates/                     # Ready-to-slice single-plate layouts (foot & no-foot)
+│   ├── cad/make_bookend_split.py   # Parametric generator + press-fit/overhang audit
+│   ├── plates/                     # Ready-to-slice single-plate layouts (with foot & no-foot)
 │   └── halves/                     # Individual Half A (pegs) & Half B (sockets)
 ├── scripts/                        # Blender CAD render & monograph plate scripts
 └── docs/images/                    # Editorial photography & technical monograph plates
@@ -225,12 +232,12 @@ golden-gate-bookends/
 ### Quick Download Links
 
 #### Architectural Edition (6-Part Modular)
-- **Single-Plate Set (All 6 Parts):** [`gg_v2_p2s_plate_all.step`](architectural-edition/plates/gg_v2_p2s_plate_all.step) · [`gg_v2_p2s_plate_all.stl`](architectural-edition/plates/gg_v2_p2s_plate_all.stl)
-- **Optional No-Foot Base Swap:** [`gg_v2_tower_base_nofoot.step`](architectural-edition/plates/gg_v2_tower_base_nofoot.step) · [`gg_v2_tower_base_nofoot.stl`](architectural-edition/plates/gg_v2_tower_base_nofoot.stl)
+- **Single-Plate Set With `2.0 mm` Foot (All 6 Parts):** [`gg_v2_p2s_plate_all.step`](architectural-edition/plates/gg_v2_p2s_plate_all.step) *(recommended)* · [`gg_v2_p2s_plate_all.stl`](architectural-edition/plates/gg_v2_p2s_plate_all.stl)
+- **Optional No-Foot Base Swap *(replaces `02_tower_base`)*:** [`gg_v2_tower_base_nofoot.step`](architectural-edition/plates/gg_v2_tower_base_nofoot.step) *(recommended)* · [`gg_v2_tower_base_nofoot.stl`](architectural-edition/plates/gg_v2_tower_base_nofoot.stl)
 
 #### Express Edition (2-Part Centerline Split)
-- **Single-Plate With `2.0 mm` Slim Foot:** [`gg_bookend_p2s_plate.step`](express-edition/plates/gg_bookend_p2s_plate.step) · [`gg_bookend_p2s_plate.stl`](express-edition/plates/gg_bookend_p2s_plate.stl)
-- **Single-Plate Without Foot:** [`gg_bookend_nofoot_p2s_plate.step`](express-edition/plates/gg_bookend_nofoot_p2s_plate.step) · [`gg_bookend_nofoot_p2s_plate.stl`](express-edition/plates/gg_bookend_nofoot_p2s_plate.stl)
+- **Single-Plate With `2.0 mm` Slim Foot:** [`gg_bookend_p2s_plate.step`](express-edition/plates/gg_bookend_p2s_plate.step) *(recommended)* · [`gg_bookend_p2s_plate.stl`](express-edition/plates/gg_bookend_p2s_plate.stl)
+- **Single-Plate Without Foot:** [`gg_bookend_nofoot_p2s_plate.step`](express-edition/plates/gg_bookend_nofoot_p2s_plate.step) *(recommended)* · [`gg_bookend_nofoot_p2s_plate.stl`](express-edition/plates/gg_bookend_nofoot_p2s_plate.stl)
 
 ---
 
@@ -249,5 +256,5 @@ python3 express-edition/cad/make_bookend_split.py
 Every run asserts:
 - **OCCT &amp; Mesh Integrity:** `isValid() == True`, `is_watertight == True`, exact expected shell count.
 - **Zero-Support Guarantee:** `overhang(>45°) area == 0.0000 mm²` on every individual printed solid above `Z = 0.25 mm`.
-- **Boolean Assembly Fit:** `0.000000 mm³` solid overlap across all assembled pairs (including all 15 pairwise checks in the Architectural Edition).
-- **Compact Nesting Clearance:** Single-plate sets fit cleanly within `248 × 248 mm` with `≥ 11.5 mm` minimum XY part separation.
+- **Engineered Snug Press-Fit:** Controlled crush-rib engagement (`< 6.0 mm³` total per joint, `0.06 mm` net bite per rib) across tower dovetails, span tenons, 3-sided tower seat, and 4-sided pylon T-pocket.
+- **Compact Nesting Clearance:** Single-plate sets fit cleanly within `248 × 248 mm` with `≥ 10.5 mm` minimum XY part separation.
